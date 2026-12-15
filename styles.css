@@ -1,0 +1,721 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: #0f172a;
+  color: #f8fafc;
+}
+
+#canvas-container {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+#labels-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.poi-label {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  pointer-events: auto;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #f8fafc;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.poi-label:hover {
+  transform: translate(-50%, -108%) scale(1.04);
+  background: rgba(30, 41, 59, 0.94);
+  border-color: #38bdf8;
+}
+
+.poi-label .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #38bdf8;
+  flex-shrink: 0;
+}
+
+.poi-label.cleared .dot {
+  background: #4ade80;
+}
+
+.poi-label.hero .dot {
+  background: #f59e0b;
+}
+
+.poi-label.foodcourt .dot {
+  background: #f43f5e;
+}
+
+.poi-label.fest {
+  border-color: rgba(192, 132, 252, 0.55);
+}
+
+.poi-label.fest .dot {
+  background: #c084fc;
+}
+
+.hud-top {
+  position: fixed;
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  z-index: 6;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.top-right-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.brand-card,
+.coords-card,
+.info-card,
+.hud-bottom,
+.measure-banner,
+.camera-pad {
+  pointer-events: auto;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.brand-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 13px;
+  border-radius: 13px;
+}
+
+.brand-badge {
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  color: #fff;
+  font-weight: 800;
+  font-size: 11px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  letter-spacing: 0.06em;
+  flex-shrink: 0;
+}
+
+.brand-card h1 {
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.subtitle {
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: #cbd5e1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.subtitle code {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 11px;
+  color: #e2e8f0;
+}
+
+.status-pill {
+  background: rgba(34, 197, 94, 0.2);
+  color: #86efac;
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.coords-card {
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.coord-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.coord-label {
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.coord-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #7dd3fc;
+}
+
+.coord-hint {
+  color: #cbd5e1;
+  font-size: 11px;
+}
+
+.building-select {
+  background: rgba(30, 41, 59, 0.9);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 7px;
+  padding: 3px 8px;
+  font-size: 11.5px;
+  max-width: 210px;
+  cursor: pointer;
+}
+
+.mobile-quick-actions {
+  display: none;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.quick-pill {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(15, 23, 42, 0.85);
+  color: #e2e8f0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+
+.quick-pill.active {
+  background: rgba(37, 99, 235, 0.65);
+  border-color: rgba(125, 211, 252, 0.6);
+  color: #fff;
+}
+
+.info-card {
+  position: fixed;
+  top: 90px;
+  left: 14px;
+  z-index: 6;
+  width: 310px;
+  max-width: calc(100vw - 28px);
+  padding: 14px;
+  border-radius: 14px;
+}
+
+.info-card.hidden,
+.measure-banner.hidden,
+.camera-pad.hidden {
+  display: none;
+}
+
+.info-header-actions {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 5px;
+}
+
+.icon-btn {
+  width: 25px;
+  height: 25px;
+  border: none;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #e2e8f0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.info-category {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #fbbf24;
+  margin-bottom: 4px;
+}
+
+.info-card h2 {
+  font-size: 16px;
+  margin-bottom: 6px;
+  padding-right: 54px;
+}
+
+.info-body.collapsed {
+  display: none;
+}
+
+.info-card p {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #cbd5e1;
+}
+
+.info-meta {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+.info-meta strong {
+  color: #7dd3fc;
+  font-family: ui-monospace, monospace;
+}
+
+.info-rotate-row {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.info-rotate-btn {
+  width: 100%;
+  padding: 7px 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(2, 132, 199, 0.25);
+  color: #e0f2fe;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.info-rotate-btn:hover {
+  background: rgba(2, 132, 199, 0.42);
+}
+
+.info-rotate-btn.active {
+  background: linear-gradient(135deg, #16a34a, #059669);
+  border-color: rgba(134, 239, 172, 0.65);
+  color: #fff;
+}
+
+.dir-switch {
+  display: inline-flex;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9px;
+  padding: 2px;
+}
+
+.dir-switch.compact .dir-btn {
+  padding: 4px 8px;
+  font-size: 11.5px;
+}
+
+.dir-btn {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.dir-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.dir-btn.active {
+  background: rgba(56, 189, 248, 0.35);
+  color: #fff;
+}
+
+.camera-pad {
+  position: fixed;
+  top: 120px;
+  right: 14px;
+  z-index: 6;
+  width: 174px;
+  padding: 9px;
+  border-radius: 14px;
+  user-select: none;
+}
+
+.cam-pad-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 7px;
+}
+
+.cam-pad-title {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+}
+
+.cam-mini-close {
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.dpad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin-bottom: 7px;
+}
+
+.cam-subgrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+
+.cam-btn {
+  height: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  transition: background 0.12s ease, transform 0.08s ease;
+}
+
+.cam-btn.wide {
+  height: 28px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.cam-btn:hover {
+  background: rgba(56, 189, 248, 0.25);
+  border-color: rgba(56, 189, 248, 0.5);
+}
+
+.cam-btn:active,
+.cam-btn.pressed {
+  background: rgba(37, 99, 235, 0.65);
+  transform: scale(0.95);
+}
+
+.cam-btn.reset {
+  background: rgba(245, 158, 11, 0.2);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #fde68a;
+}
+
+.measure-banner {
+  position: fixed;
+  top: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 7px 13px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: #fde68a;
+  white-space: nowrap;
+}
+
+.mini-btn {
+  border: none;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.hud-bottom {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  max-width: calc(100vw - 24px);
+  padding: 8px 12px;
+  border-radius: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.preset-btn,
+.tool-btn {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.07);
+  color: #e2e8f0;
+  padding: 6px 10px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.preset-btn:hover,
+.tool-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.preset-btn.active {
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  border-color: rgba(125, 211, 252, 0.6);
+  color: #fff;
+}
+
+.tool-btn.active {
+  background: rgba(34, 197, 94, 0.24);
+  border-color: rgba(74, 222, 128, 0.5);
+  color: #bbf7d0;
+}
+
+.slider-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: #cbd5e1;
+  padding: 0 4px;
+  white-space: nowrap;
+}
+
+.slider-wrap input[type='range'] {
+  width: 88px;
+  accent-color: #f59e0b;
+  cursor: pointer;
+}
+
+/* ============================================================================
+   MOBILE & SMALL-SCREEN RESPONSIVE LAYOUT (Portrait & Landscape Phones)
+   Keeps 80%+ of the 3D scene open and prevents any panel collisions!
+   ============================================================================ */
+@media (max-width: 920px), (max-height: 580px) {
+  .desktop-only {
+    display: none;
+  }
+
+  .hud-top {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .brand-card {
+    padding: 6px 9px;
+    border-radius: 10px;
+    max-width: 58vw;
+  }
+
+  .brand-badge {
+    font-size: 9.5px;
+    padding: 4px 6px;
+  }
+
+  .brand-card h1 {
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .subtitle {
+    display: none;
+  }
+
+  .coords-card {
+    display: none;
+  }
+
+  .mobile-quick-actions {
+    display: flex;
+  }
+
+  /* Compact Info Card tucked cleanly under top-left bar */
+  .info-card {
+    top: 52px;
+    left: 8px;
+    width: min(275px, calc(100vw - 16px));
+    padding: 9px 11px;
+    border-radius: 12px;
+  }
+
+  .info-card h2 {
+    font-size: 13.5px;
+    margin-bottom: 4px;
+  }
+
+  .info-rotate-row {
+    margin-top: 6px;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .info-rotate-btn {
+    padding: 5px 8px;
+    font-size: 11px;
+    flex: 1.2;
+  }
+
+  .dir-switch .dir-btn {
+    padding: 4px 6px;
+    font-size: 11px;
+  }
+
+  /* Compact Camera D-pad docked cleanly on bottom-right above the 1-line preset bar */
+  .camera-pad {
+    top: auto;
+    bottom: 58px;
+    right: 8px;
+    width: 132px;
+    padding: 7px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.72);
+  }
+
+  .cam-btn {
+    height: 26px;
+    font-size: 11px;
+  }
+
+  .cam-btn.wide {
+    height: 23px;
+    font-size: 10px;
+  }
+
+  /* Single-row horizontally scrollable preset bar at bottom (never wraps!) */
+  .hud-bottom {
+    bottom: 8px;
+    left: 8px;
+    right: 8px;
+    transform: none;
+    max-width: none;
+    padding: 5px 7px;
+    border-radius: 12px;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .control-group.presets {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 1px;
+  }
+
+  .control-group.presets::-webkit-scrollbar {
+    display: none;
+  }
+
+  .preset-btn,
+  .tool-btn {
+    padding: 5px 9px;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+
+  /* Tools drawer collapsed by default on mobile; toggled via "Menu" pill */
+  .control-group.tools {
+    display: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .control-group.tools.open {
+    display: flex;
+  }
+
+  .measure-banner {
+    top: 52px;
+    font-size: 11px;
+    padding: 5px 10px;
+  }
+}

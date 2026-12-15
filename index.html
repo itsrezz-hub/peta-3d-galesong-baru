@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Peta 3D Interaktif — Balla Lompoa, Desa Galesong Baru</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div id="labels-layer"></div>
+
+  <!-- Top Header Bar -->
+  <header class="hud-top">
+    <div class="brand-card">
+      <div class="brand-badge">3D MAP</div>
+      <div class="brand-text">
+        <h1>Balla Lompoa &amp; Foodcourt — Desa Galesong Baru</h1>
+        <p class="subtitle">
+          Desa Galesong Baru, Takalar • <code>5°19'03.8"S 119°22'01.6"E</code>
+          <span class="status-pill">Foodcourt + tu Galesong Fest</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="top-right-wrap">
+      <div class="coords-card">
+        <div class="coord-row">
+          <span class="coord-label">Kursor</span>
+          <span id="cursor-coords" class="coord-value">-5.31781, 119.36718</span>
+        </div>
+        <div class="coord-row">
+          <span class="coord-label">Bangunan</span>
+          <select id="building-select" class="building-select" title="Pilih bangunan penting untuk difokuskan &amp; diputar 360°">
+            <option value="">-- Pilih Bangunan Penting --</option>
+          </select>
+        </div>
+        <div class="coord-row desktop-only">
+          <span class="coord-label">Kontrol</span>
+          <span class="coord-hint">Seret: Putar • Kanan: Geser • Scroll: Zoom</span>
+        </div>
+      </div>
+
+      <div class="mobile-quick-actions">
+        <button id="toggle-campad-btn" class="quick-pill active" type="button" title="Tampilkan / Sembunyikan Kontrol Kamera">🎮 Kamera</button>
+        <button id="toggle-tools-btn" class="quick-pill" type="button" title="Tampilkan / Sembunyikan Pengaturan Waktu &amp; Alat">⚙ Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- On-Screen Camera Movement Pad -->
+  <section id="camera-pad" class="camera-pad" aria-label="Kontrol Kamera">
+    <div class="cam-pad-head">
+      <span class="cam-pad-title">Kontrol Kamera</span>
+      <button id="hide-campad-btn" class="cam-mini-close" type="button" title="Sembunyikan">✕</button>
+    </div>
+    <div class="dpad-grid">
+      <span></span>
+      <button class="cam-btn" data-cam="pan-up" title="Geser Atas / Maju (W / ↑)">▲</button>
+      <span></span>
+      <button class="cam-btn" data-cam="pan-left" title="Geser Kiri (A / ←)">◀</button>
+      <button id="cam-reset-btn" class="cam-btn reset" title="Reset Overview">⌖</button>
+      <button class="cam-btn" data-cam="pan-right" title="Geser Kanan (D / →)">▶</button>
+      <span></span>
+      <button class="cam-btn" data-cam="pan-down" title="Geser Bawah / Mundur (S / ↓)">▼</button>
+      <span></span>
+    </div>
+    <div class="cam-subgrid">
+      <button class="cam-btn wide" data-cam="rot-left" title="Putar Kamera Kiri (Q)">↺ Kiri</button>
+      <button class="cam-btn wide" data-cam="rot-right" title="Putar Kamera Kanan (E)">↻ Kanan</button>
+      <button class="cam-btn wide" data-cam="tilt-up" title="Kamera Naik (R)">↑ Naik</button>
+      <button class="cam-btn wide" data-cam="tilt-down" title="Kamera Turun (F)">↓ Turun</button>
+      <button class="cam-btn wide" data-cam="zoom-in" title="Zoom Dekat (+)">＋ Dekat</button>
+      <button class="cam-btn wide" data-cam="zoom-out" title="Zoom Jauh (-)">－ Jauh</button>
+    </div>
+  </section>
+
+  <!-- Info Drawer for Clicked Landmark -->
+  <aside id="info-card" class="info-card hidden">
+    <div class="info-header-actions">
+      <button id="toggle-info-detail" class="icon-btn detail-btn" type="button" title="Lihat / Lipat Deskripsi">▾</button>
+      <button id="close-info" class="icon-btn" type="button" title="Tutup">✕</button>
+    </div>
+    <span id="info-category" class="info-category">Situs Budaya</span>
+    <h2 id="info-title">Balla Lompoa Galesong</h2>
+    <div id="info-body" class="info-body">
+      <p id="info-desc"></p>
+      <div class="info-meta">
+        <span>Koordinat: <strong id="info-latlon"></strong></span>
+      </div>
+    </div>
+    <div class="info-rotate-row">
+      <button id="info-rotate-btn" class="info-rotate-btn" type="button">
+        ⟳ Putar 360° Bangunan Ini
+      </button>
+      <div class="dir-switch" title="Arah putaran otomatis">
+        <button class="dir-btn active" data-rot-dir="-1" type="button">↺ Kiri</button>
+        <button class="dir-btn" data-rot-dir="1" type="button">↻ Kanan</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Measure Banner -->
+  <div id="measure-banner" class="measure-banner hidden">
+    <span id="measure-text">Mode Ukur Jarak: Klik titik pertama pada peta 3D</span>
+    <button id="clear-measure" class="mini-btn" type="button">Reset</button>
+  </div>
+
+  <!-- Bottom Control Dock -->
+  <footer class="hud-bottom">
+    <div class="control-group presets">
+      <button class="preset-btn active" data-preset="overview">Overview Udara</button>
+      <button class="preset-btn" data-preset="fest">tu Galesong Fest</button>
+      <button class="preset-btn" data-preset="foodcourt">Foodcourt &amp; Live Music</button>
+      <button class="preset-btn" data-preset="balla">Balla Lompoa</button>
+      <button class="preset-btn" data-preset="field">Lapangan Galesong</button>
+      <button class="preset-btn" data-preset="monument">Monumen Hamzah Tuppu</button>
+      <button class="preset-btn" data-preset="school">SMPN 2 Galsel</button>
+    </div>
+
+    <div id="tools-group" class="control-group tools">
+      <label class="slider-wrap" title="Atur waktu pencahayaan matahari">
+        <span>Waktu: <strong id="time-label">10:30</strong></span>
+        <input id="time-slider" type="range" min="6" max="21" step="0.25" value="10.5" />
+      </label>
+      <button id="toggle-night" class="tool-btn" title="Mode malam untuk melihat lampu foodcourt &amp; panggung">Malam</button>
+      <button id="toggle-crowd" class="tool-btn active" title="Tampilkan / Sembunyikan keramaian orang &amp; kendaraan">Keramaian</button>
+      <button id="toggle-labels" class="tool-btn active">Label</button>
+      <button id="toggle-measure" class="tool-btn">Ukur Jarak</button>
+      <button id="toggle-orbit" class="tool-btn">Putar Otomatis</button>
+      <div class="dir-switch compact" title="Arah Putar Otomatis (Kiri / Kanan)">
+        <button class="dir-btn active" data-rot-dir="-1" type="button">↺ Kiri</button>
+        <button class="dir-btn" data-rot-dir="1" type="button">↻ Kanan</button>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
